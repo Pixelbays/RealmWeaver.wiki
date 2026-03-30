@@ -10,6 +10,8 @@ The plugin only exposes command groups when their module is enabled in `Server/R
 
 That means a command existing in source does not always mean it will be available in a running server.
 
+Most dynamic command registration happens in `Realmweavers.reconcileDynamicRegistrations(...)`.
+
 ## Always-registered roots
 
 ### `/race`
@@ -37,7 +39,7 @@ Observed roots:
 - `/leveltest`
 - `/resetlevel`
 
-These look like development/testing utilities for the leveling stack rather than polished player-facing MMO commands.
+These are mainly development/admin utilities for the leveling stack.
 
 ## Class commands
 
@@ -71,7 +73,8 @@ When the talent module is also enabled:
 - `/class talent allocate <className> <treeId> <nodeId>`
 - `/class talent refund <className> <treeId> <nodeId>`
 - `/class talent reset <className>`
-- plus additional talent helper/debug commands present under the talent command package
+- `/class talent ui [className]`
+- `/class talent grant <className> <amount>`
 
 ## Party commands
 
@@ -91,9 +94,9 @@ Observed subcommands:
 - `/party disband`
 - `/party info`
 - `/party ui`
-- `/party finder ...`
+- `/party finder`
 
-The presence of `PartyFinderCommand` indicates the group finder is exposed through the party command tree.
+`/party finder` currently opens the group-finder UI rather than exposing a large chat-command sub-tree.
 
 ## Guild commands
 
@@ -139,8 +142,12 @@ Observed subcommands:
 
 - `/character ui`
 - `/character logout`
+- `/character token info`
+- `/character token give <player> <tokenId> <amount>`
+- `/character token remove <player> <tokenId> <amount>`
+- `/character token set <player> <tokenId> <amount>`
 
-This reflects the current character system design: most character interaction is UI-driven rather than command-heavy.
+This reflects the current character system design: most character interaction is UI-driven rather than command-heavy, with token administration added as the main command-level account service.
 
 ## Bank commands
 
@@ -212,9 +219,17 @@ The chat manager also supports one-off prefixed messages in chat such as:
 - `!party hello`
 - `!guild hello`
 
+The shipped default config currently has chat disabled, so these commands and routes only appear when `ChatSettings.Enabled` is turned on.
+
 ## Ability utility commands
 
 Registered when the ability module is enabled.
+
+### `/spellbook`
+
+Purpose: open the spellbook UI.
+
+This is the current player-facing overview for unlocked class and race abilities plus available bind targets.
 
 ### `/bindability`
 
@@ -242,9 +257,22 @@ Purpose: developer/admin unlock helper for abilities.
 
 This command is registered by the plugin, though this pass does not yet fully document its exact syntax.
 
+## World travel commands
+
+Registered when the world module is enabled and `WorldSettings.AllowTravelCommands` is `true`.
+
+### `/travelroute`
+
+Observed behaviors:
+
+- `/travelroute list`
+- `/travelroute <routeId>`
+
+This command routes through `WorldTravelManager` and uses authored `WorldRouteDefinition` assets under `Server/WorldRoutes`.
+
 ## How command registration works
 
-`ExamplePlugin` uses a `refreshCommand(...)` pattern when config changes.
+`Realmweavers` uses a `refreshCommand(...)` pattern when config changes.
 
 That means:
 
